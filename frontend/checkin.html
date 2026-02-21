@@ -1,0 +1,181 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Check-In</title>
+
+<style>
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  background:linear-gradient(180deg,#0f172a,#0b1120);
+  color:white;
+}
+
+/* HEADER */
+.header{
+  padding:20px;
+  text-align:center;
+  font-size:20px;
+  font-weight:700;
+  color:#4ea8ff;
+}
+
+/* CARD */
+.card{
+  margin:20px;
+  padding:20px;
+  border-radius:22px;
+  background:#141c2f;
+  box-shadow:0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:10px;
+  margin-top:15px;
+}
+
+.day{
+  background:#1e293b;
+  border-radius:14px;
+  padding:10px 0;
+  text-align:center;
+  font-size:13px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.day.claimed{
+  background:#2563eb;
+  animation:pop 0.3s ease;
+}
+
+.day.today{
+  border:2px solid #4ea8ff;
+}
+
+@keyframes pop{
+  0%{transform:scale(0.8);}
+  50%{transform:scale(1.2);}
+  100%{transform:scale(1);}
+}
+
+/* REWARD POP */
+.reward-popup{
+  position:fixed;
+  top:40%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:#22c55e;
+  padding:20px 30px;
+  border-radius:20px;
+  font-weight:700;
+  font-size:20px;
+  transition:0.3s;
+}
+
+.reward-popup.show{
+  transform:translate(-50%,-50%) scale(1);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  Monthly Check-In
+</div>
+
+<div class="card">
+  <div style="text-align:center;color:#94a3b8;">
+    Login daily to earn bonus mining %
+  </div>
+
+  <div class="grid" id="calendar"></div>
+</div>
+
+<div id="rewardPopup" class="reward-popup">
+  +5% Mining Bonus
+</div>
+
+<script>
+
+const now = new Date();
+const currentYear = now.getFullYear();
+const currentMonth = now.getMonth() + 1;
+const monthKey = `${currentYear}-${String(currentMonth).padStart(2, "0")}`;
+const storageKey = "checkinData";
+
+const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+const today = now.getDate();
+
+let checkinData = JSON.parse(localStorage.getItem(storageKey)) || {
+  monthKey: monthKey,
+  claimedDays: []
+};
+
+// Month check: reset claims when month changes.
+if (checkinData.monthKey !== monthKey) {
+  checkinData = { monthKey: monthKey, claimedDays: [] };
+}
+
+// Sanitize claimed days for the current month's day count.
+checkinData.claimedDays = checkinData.claimedDays.filter(
+  d => Number.isInteger(d) && d >= 1 && d <= daysInMonth
+);
+
+function persistCheckins() {
+  localStorage.setItem(storageKey, JSON.stringify(checkinData));
+}
+
+persistCheckins();
+
+const calendar = document.getElementById("calendar");
+
+for (let i = 1; i <= daysInMonth; i++) {
+  const div = document.createElement("div");
+  div.classList.add("day");
+  div.innerText = i;
+
+  if (i === today) {
+    div.classList.add("today");
+  }
+
+  if (checkinData.claimedDays.includes(i)) {
+    div.classList.add("claimed");
+  }
+
+  div.onclick = function () {
+    if (i === today && !checkinData.claimedDays.includes(i)) {
+      claimToday(i, div);
+    }
+  };
+
+  calendar.appendChild(div);
+}
+
+function claimToday(day, element) {
+  checkinData.claimedDays.push(day);
+  persistCheckins();
+
+  element.classList.add("claimed");
+  showReward();
+}
+
+function showReward() {
+  const popup = document.getElementById("rewardPopup");
+  popup.classList.add("show");
+
+  setTimeout(() => {
+    popup.classList.remove("show");
+  }, 1500);
+}
+
+</script>
+
+</body>
+</html>

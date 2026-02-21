@@ -2,6 +2,7 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
+const TelegramBot = require("node-telegram-bot-api");
 const { pool } = require("./db");
 
 const app = express();
@@ -19,6 +20,10 @@ const MULTIPLIER_UPGRADES = {
   "1.5": 300,
   "2": 800
 };
+const BOT_TOKEN = process.env.BOT_TOKEN;
+const WEBAPP_URL = process.env.WEBAPP_URL;
+const BOT_POLLING = process.env.BOT_POLLING !== "false";
+console.log("BOT TOKEN:", process.env.BOT_TOKEN);
 
 function requireAuth(req, res, next) {
   const auth = req.headers.authorization || "";
@@ -462,3 +467,27 @@ app.post("/upgrade/multiplier", requireAuth, async (req, res) => {
 app.listen(PORT, () => {
   console.log(`API running on http://localhost:${PORT}`);
 });
+
+if (BOT_TOKEN && WEBAPP_URL) {
+  const bot = new TelegramBot(BOT_TOKEN, { polling: BOT_POLLING });
+
+  bot.onText(/\/start/, (msg) => {
+    bot.sendMessage(msg.chat.id, "Open Mini App", {
+      reply_markup: {
+        keyboard: [[
+          {
+            text: "Open Mini App",
+            web_app: {
+              url: WEBAPP_URL
+            }
+          }
+        ]],
+        resize_keyboard: true
+      }
+    });
+  });
+
+  console.log("Telegram bot polling started");
+} else {
+  console.log("Telegram bot disabled (set BOT_TOKEN and WEBAPP_URL)");
+}
