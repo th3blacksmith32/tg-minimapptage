@@ -1,0 +1,795 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TAGE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  background:linear-gradient(180deg,#0f172a,#0b1120);
+  color:white;
+}
+
+/* HEADER */
+.header{
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logo{
+  font-weight:800;
+  font-size:20px;
+  color:#4ea8ff;
+}
+
+.profile{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#1e293b;
+}
+
+/* BALANCE CARD */
+.balance-card{
+  margin:20px;
+  padding:24px;
+  border-radius:24px;
+  background:linear-gradient(135deg,#1e293b,#111827);
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  text-align:center;
+}
+
+.balance-amount{
+  font-size:30px;
+  font-weight:800;
+}
+
+.balance-label{
+  color:#9aa4b2;
+  margin-bottom:6px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  padding:20px;
+}
+
+.card{
+  padding:18px;
+  border-radius:20px;
+  background:#141c2f;
+  box-shadow:0 5px 15px rgba(0,0,0,0.4);
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.card:hover{
+  transform:translateY(-3px);
+}
+
+.card-title{
+  font-weight:600;
+  margin-bottom:8px;
+}
+
+.card-desc{
+  color:#9aa4b2;
+  font-size:13px;
+}
+
+/* LIST */
+.list{
+  padding:20px;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid #1e293b;
+}
+
+.rank{
+  color:#4ea8ff;
+}
+
+/* STORE */
+.store-card{
+  margin:20px;
+  padding:20px;
+  border-radius:20px;
+  background:#141c2f;
+}
+
+.buy-btn{
+  margin-top:10px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:30px;
+  background:#2563eb;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+/* PROGRESS */
+.progress-container{
+  margin:20px;
+  height:16px;
+  background:#1e293b;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#2563eb,#4ea8ff);
+  transition:0.5s;
+}
+
+/* NAV */
+.bottom-nav{
+  position:fixed;
+  bottom:15px;
+  left:50%;
+  transform:translateX(-50%);
+  width:90%;
+  background:#111827;
+  border-radius:40px;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 0;
+  box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+.nav-item{
+  color:#94a3b8;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.nav-active{
+  color:#4ea8ff;
+  font-weight:700;
+}
+
+.page{
+  display:none;
+}
+
+.page.active{
+  display:block;
+}
+
+.checkin-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:10px;
+  margin-top:15px;
+}
+
+.checkin-day{
+  background:#1e293b;
+  border-radius:14px;
+  padding:10px 0;
+  text-align:center;
+  font-size:13px;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.checkin-day.claimed{
+  background:#2563eb;
+}
+
+.checkin-day.today{
+  border:2px solid #4ea8ff;
+}
+
+.reward-popup{
+  position:fixed;
+  top:40%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:#22c55e;
+  padding:20px 30px;
+  border-radius:20px;
+  font-weight:700;
+  font-size:20px;
+  transition:0.2s;
+}
+
+.reward-popup.show{
+  transform:translate(-50%,-50%) scale(1);
+}
+
+.intro-screen{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(180deg,#0f172a,#070b16);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+
+.intro-card{
+  width:min(92vw,420px);
+  background:#111827;
+  border:1px solid #1f2937;
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.45);
+}
+
+.intro-title{
+  font-size:30px;
+  font-weight:800;
+  color:#4ea8ff;
+}
+
+.intro-sub{
+  margin-top:6px;
+  color:#94a3b8;
+}
+
+.intro-days{
+  margin-top:16px;
+  font-size:18px;
+}
+
+.intro-reward{
+  margin-top:8px;
+  font-size:34px;
+  font-weight:800;
+}
+
+.intro-meta{
+  margin-top:10px;
+  color:#9aa4b2;
+  font-size:13px;
+}
+
+.intro-track{
+  margin-top:16px;
+  height:12px;
+  border-radius:99px;
+  background:#1f2937;
+  overflow:hidden;
+}
+
+.intro-fill{
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,#2563eb,#4ea8ff);
+  transition:width 0.08s linear;
+}
+
+.intro-claim{
+  margin-top:16px;
+  width:100%;
+  padding:12px;
+  border:0;
+  border-radius:999px;
+  background:#22c55e;
+  color:#fff;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  opacity:.5;
+}
+
+.intro-claim.enabled{
+  opacity:1;
+}
+
+.hidden{
+  display:none !important;
+}
+</style>
+</head>
+
+<body>
+<div id="introScreen" class="intro-screen">
+  <div class="intro-card">
+    <div class="intro-title">$TAGE</div>
+    <div class="intro-sub">Calculating your Telegram age...</div>
+    <div class="intro-days" id="introDays">0 days x 20 TAGE/day</div>
+    <div class="intro-reward" id="introReward">0 TAGE</div>
+    <div class="intro-meta" id="introMeta">Premium: 0% | Activity: 0%</div>
+    <div class="intro-track"><div id="introFill" class="intro-fill"></div></div>
+    <button id="introClaimBtn" class="intro-claim" disabled>Claim 0 TAGE</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+
+  <div class="header">
+    <div class="logo">$TAGE</div>
+    <div class="profile"></div>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-label">Total Balance</div>
+    <div class="balance-amount" id="balanceValue">41,850 $TAGE</div>
+  </div>
+
+  <div class="grid">
+    <div class="card" onclick="switchTab('mining')">
+      <div class="card-title">Mining</div>
+      <div class="card-desc">Earn every 4 hours</div>
+    </div>
+
+    <div class="card" onclick="switchTab('leaderboard')">
+      <div class="card-title">Leaderboard</div>
+      <div class="card-desc">Top users</div>
+    </div>
+
+    <div class="card" onclick="switchTab('store')">
+      <div class="card-title">Store</div>
+      <div class="card-desc">Buy boosts</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Invite</div>
+      <div class="card-desc">Earn from referrals</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MINING -->
+<div id="mining" class="page">
+
+  <div class="header">
+    <div class="logo">Mining</div>
+    <div></div>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-label">Next Reward In</div>
+    <div class="balance-amount" id="miningTime">04:00:00</div>
+  </div>
+
+  <div class="progress-container">
+    <div id="progressBar" class="progress-bar"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <div style="color:#9aa4b2;">Reward</div>
+    <div style="font-size:22px;font-weight:700;" id="rateView">+0 points/hour</div>
+    <div style="color:#9aa4b2;margin-top:8px;" id="pointsView">Pending: 0 points</div>
+  </div>
+
+  <div style="margin:20px;">
+    <button id="claimBtn"
+            class="buy-btn"
+            style="background:#22c55e;display:none;"
+            onclick="claimMining()">
+      Claim Reward
+    </button>
+    <button id="convertBtn"
+            class="buy-btn"
+            style="background:#2563eb;"
+            onclick="convertMining()">
+      Convert Points
+    </button>
+  </div>
+
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="page">
+
+  <div class="header">
+    <div class="logo">Leaderboard</div>
+    <div></div>
+  </div>
+
+  <div class="list" id="leaderboardList"></div>
+
+</div>
+
+<!-- STORE -->
+<div id="store" class="page">
+
+  <div class="header">
+    <div class="logo">Store</div>
+    <div></div>
+  </div>
+
+  <div class="store-card">
+    <div style="font-weight:600;">+20% Multiplier</div>
+    <div style="color:#9aa4b2;">Permanent boost</div>
+    <button class="buy-btn">Buy – 50 ⭐</button>
+  </div>
+
+  <div class="store-card">
+    <div style="font-weight:600;">2x Mining (1h)</div>
+    <div style="color:#9aa4b2;">Temporary boost</div>
+    <button class="buy-btn">Buy – 20 ⭐</button>
+  </div>
+
+</div>
+
+<!-- CHECK-IN -->
+<div id="checkin" class="page">
+  <div class="header">
+    <div class="logo">Check-In</div>
+    <div></div>
+  </div>
+
+  <div class="store-card">
+    <div style="text-align:center;color:#94a3b8;">Login daily to earn bonus mining %</div>
+    <div class="checkin-grid" id="checkinGrid"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="bottom-nav">
+  <div class="nav-item nav-active" onclick="switchTab('home',this)">Home</div>
+  <div class="nav-item" onclick="switchTab('mining',this)">Mining</div>
+  <div class="nav-item" onclick="switchTab('checkin',this)">Check-In</div>
+  <div class="nav-item" onclick="switchTab('leaderboard',this)">Leaderboard</div>
+  <div class="nav-item" onclick="switchTab('store',this)">Store</div>
+</div>
+<div id="rewardPopup" class="reward-popup">+5% Mining Bonus</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg && typeof tg.expand === "function") {
+  tg.expand();
+}
+
+const API_BASE = localStorage.getItem("apiBase") || "http://localhost:3001";
+const tokenFromUrl = new URLSearchParams(window.location.search).get("token");
+const jwtToken = tokenFromUrl || localStorage.getItem("jwtToken");
+const hasAuth = Boolean(jwtToken);
+
+let serverState = {
+  balance: 41850,
+  miningPoints: 0,
+  claimPeriod: 4,
+  lastClaim: new Date().toISOString(),
+  currentRate: 100
+};
+
+const checkinStorageKey = "checkinData";
+let introRewardValue = 0;
+let introReadyToClaim = false;
+
+function switchTab(tab,el){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(tab).classList.add("active");
+
+  if(el){
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("nav-active"));
+    el.classList.add("nav-active");
+  }
+}
+
+function formatHMS(ms) {
+  const safeMs = Math.max(ms, 0);
+  const hrs = Math.floor(safeMs / 3600000);
+  const mins = Math.floor((safeMs % 3600000) / 60000);
+  const secs = Math.floor((safeMs % 60000) / 1000);
+  return (
+    String(hrs).padStart(2, "0") + ":" +
+    String(mins).padStart(2, "0") + ":" +
+    String(secs).padStart(2, "0")
+  );
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(API_BASE + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(hasAuth ? { Authorization: "Bearer " + jwtToken } : {}),
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+  return data;
+}
+
+function renderState() {
+  document.getElementById("balanceValue").innerText =
+    Number(serverState.balance || 0).toLocaleString() + " $TAGE";
+  document.getElementById("rateView").innerText =
+    "+" + Math.floor(Number(serverState.currentRate || 0)).toLocaleString() + " points/hour";
+  document.getElementById("pointsView").innerText =
+    "Pending: " + Number(serverState.miningPoints || 0).toLocaleString() + " points";
+}
+
+function updateMining() {
+  const now = Date.now();
+  const claimPeriodMs = Number(serverState.claimPeriod || 1) * 3600000;
+  const lastClaimMs = new Date(serverState.lastClaim).getTime();
+  const elapsed = now - lastClaimMs;
+  const progress = Math.min(elapsed / claimPeriodMs, 1);
+  const remaining = claimPeriodMs - elapsed;
+
+  document.getElementById("progressBar").style.width = (progress * 100) + "%";
+  document.getElementById("miningTime").innerText = formatHMS(remaining);
+  document.getElementById("claimBtn").style.display = progress >= 1 ? "block" : "none";
+}
+
+async function loadProfile() {
+  if (!hasAuth) {
+    renderState();
+    return;
+  }
+
+  const me = await api("/me");
+  serverState = {
+    balance: me.balance,
+    miningPoints: me.miningPoints,
+    claimPeriod: me.claimPeriod,
+    lastClaim: me.lastClaim,
+    currentRate: me.currentRate
+  };
+  renderState();
+}
+
+async function loadLeaderboard() {
+  const list = document.getElementById("leaderboardList");
+  list.innerHTML = "";
+
+  try {
+    const data = await api("/leaderboard");
+    if (!data.leaders || data.leaders.length === 0) {
+      list.innerHTML = "<div class='row'><div>No users yet</div><div class='rank'>0</div></div>";
+      return;
+    }
+
+    data.leaders.forEach((entry) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML =
+        "<div>#" + entry.rank + " " + entry.label + "</div>" +
+        "<div class='rank'>" + Number(entry.balance || 0).toLocaleString() + "</div>";
+      list.appendChild(row);
+    });
+  } catch (_err) {
+    list.innerHTML = "<div class='row'><div>Leaderboard unavailable</div><div class='rank'>-</div></div>";
+  }
+}
+
+async function claimMining() {
+  if (!hasAuth) {
+    alert("Set localStorage.jwtToken first.");
+    return;
+  }
+
+  try {
+    const data = await api("/mining/claim", { method: "POST" });
+    alert("Claimed +" + Number(data.pointsEarned || 0).toLocaleString() + " points");
+    await loadProfile();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function convertMining() {
+  if (!hasAuth) {
+    alert("Set localStorage.jwtToken first.");
+    return;
+  }
+
+  try {
+    const data = await api("/mining/convert", { method: "POST" });
+    alert("Converted +" + Number(data.tageEarned || 0).toLocaleString() + " $TAGE");
+    await loadProfile();
+    await loadLeaderboard();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function renderCheckin() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+  const monthKey = `${currentYear}-${String(currentMonth).padStart(2, "0")}`;
+  const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+  const today = now.getDate();
+
+  let checkinData = JSON.parse(localStorage.getItem(checkinStorageKey)) || {
+    monthKey: monthKey,
+    claimedDays: []
+  };
+
+  if (checkinData.monthKey !== monthKey) {
+    checkinData = { monthKey: monthKey, claimedDays: [] };
+  }
+
+  checkinData.claimedDays = checkinData.claimedDays.filter(
+    d => Number.isInteger(d) && d >= 1 && d <= daysInMonth
+  );
+  localStorage.setItem(checkinStorageKey, JSON.stringify(checkinData));
+
+  const grid = document.getElementById("checkinGrid");
+  grid.innerHTML = "";
+
+  for (let i = 1; i <= daysInMonth; i++) {
+    const day = document.createElement("div");
+    day.className = "checkin-day";
+    day.innerText = i;
+
+    if (i === today) {
+      day.classList.add("today");
+    }
+    if (checkinData.claimedDays.includes(i)) {
+      day.classList.add("claimed");
+    }
+
+    day.onclick = function() {
+      if (i !== today || checkinData.claimedDays.includes(i)) {
+        return;
+      }
+
+      checkinData.claimedDays.push(i);
+      localStorage.setItem(checkinStorageKey, JSON.stringify(checkinData));
+      day.classList.add("claimed");
+      showRewardPopup();
+    };
+
+    grid.appendChild(day);
+  }
+}
+
+function showRewardPopup() {
+  const popup = document.getElementById("rewardPopup");
+  popup.classList.add("show");
+  setTimeout(() => popup.classList.remove("show"), 1400);
+}
+
+function getActivityPercent() {
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const checkinData = JSON.parse(localStorage.getItem(checkinStorageKey)) || { monthKey, claimedDays: [] };
+  if (checkinData.monthKey !== monthKey) return 0;
+  const days = Array.isArray(checkinData.claimedDays) ? checkinData.claimedDays.length : 0;
+  return Math.min(days * 2, 30);
+}
+
+function estimateTelegramCreatedAtFromId(userId) {
+  const checkpoints = [
+    { id: 1, date: "2013-08-14" },
+    { id: 10000000, date: "2014-06-01" },
+    { id: 50000000, date: "2015-05-01" },
+    { id: 100000000, date: "2016-01-01" },
+    { id: 500000000, date: "2018-01-01" },
+    { id: 1000000000, date: "2019-06-01" },
+    { id: 2000000000, date: "2021-01-01" },
+    { id: 3000000000, date: "2022-01-01" },
+    { id: 5000000000, date: "2023-09-01" },
+    { id: 7000000000, date: "2024-10-01" },
+    { id: 9000000000, date: "2025-09-01" },
+    { id: 11000000000, date: "2026-12-01" }
+  ];
+
+  if (!Number.isFinite(userId) || userId <= 0) {
+    return null;
+  }
+
+  if (userId <= checkpoints[0].id) {
+    return new Date(checkpoints[0].date);
+  }
+
+  for (let i = 1; i < checkpoints.length; i++) {
+    const left = checkpoints[i - 1];
+    const right = checkpoints[i];
+    if (userId <= right.id) {
+      const t = (userId - left.id) / (right.id - left.id);
+      const leftMs = new Date(left.date).getTime();
+      const rightMs = new Date(right.date).getTime();
+      return new Date(leftMs + t * (rightMs - leftMs));
+    }
+  }
+
+  return new Date(checkpoints[checkpoints.length - 1].date);
+}
+
+function getTelegramAgeDays(user) {
+  const createdAt = estimateTelegramCreatedAtFromId(Number(user?.id || 0));
+  if (!createdAt) return 365;
+  return Math.max(1, Math.floor((Date.now() - createdAt.getTime()) / (1000 * 60 * 60 * 24)));
+}
+
+function runIntroAnimation() {
+  const user = tg?.initDataUnsafe?.user || null;
+  const uid = user?.id || null;
+  const seenKey = `tage_intro_claimed_${uid}`;
+  const introScreen = document.getElementById("introScreen");
+  const introDays = document.getElementById("introDays");
+  const introReward = document.getElementById("introReward");
+  const introMeta = document.getElementById("introMeta");
+  const introFill = document.getElementById("introFill");
+  const introClaimBtn = document.getElementById("introClaimBtn");
+
+  // Intro animation is Telegram-only.
+  if (!tg || !uid) {
+    introScreen.classList.add("hidden");
+    return;
+  }
+
+  if (localStorage.getItem(seenKey) === "1") {
+    introScreen.classList.add("hidden");
+    return;
+  }
+
+  const ageDays = getTelegramAgeDays(user);
+  const base = ageDays * 20;
+  const premiumPercent = user?.is_premium ? 20 : 0;
+  const activityPercent = getActivityPercent();
+  const multiplier = (1 + premiumPercent / 100) * (1 + activityPercent / 100);
+  introRewardValue = Math.floor(base * multiplier);
+
+  introMeta.innerText = `Telegram age estimate | Premium: +${premiumPercent}% | Activity: +${activityPercent}%`;
+
+  const duration = 2400;
+  const start = performance.now();
+
+  function tick(t) {
+    const p = Math.min((t - start) / duration, 1);
+    const daysNow = Math.floor(ageDays * p);
+    const rewardNow = Math.floor(introRewardValue * p);
+
+    introDays.innerText = `${daysNow.toLocaleString()} days x 20 TAGE/day`;
+    introReward.innerText = `${rewardNow.toLocaleString()} TAGE`;
+    introFill.style.width = `${Math.floor(p * 100)}%`;
+
+    if (p < 1) {
+      requestAnimationFrame(tick);
+      return;
+    }
+
+    introReadyToClaim = true;
+    introClaimBtn.disabled = false;
+    introClaimBtn.classList.add("enabled");
+    introClaimBtn.innerText = `Claim ${introRewardValue.toLocaleString()} TAGE`;
+  }
+
+  requestAnimationFrame(tick);
+
+  introClaimBtn.onclick = function() {
+    if (!introReadyToClaim) return;
+    serverState.balance = Number(serverState.balance || 0) + introRewardValue;
+    renderState();
+    localStorage.setItem(seenKey, "1");
+    introScreen.classList.add("hidden");
+  };
+}
+
+if (tokenFromUrl) {
+  localStorage.setItem("jwtToken", tokenFromUrl);
+}
+
+setInterval(updateMining, 1000);
+loadProfile().then(updateMining);
+loadLeaderboard();
+renderCheckin();
+runIntroAnimation();
+
+</script>
+
+</body>
+</html>

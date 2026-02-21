@@ -1,0 +1,32 @@
+﻿body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+}
+
+.hidden {
+  display: none;
+}
+
+.intro-screen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg,#0f172a,#020617);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.intro-content h1 {
+  font-size: 42px;
+  margin-bottom: 20px;
+}
+
+.reward {
+  font-size: 32px;
+  font-weight: bold;
+  margin-top: 10px;
+}
